@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Encrypter</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap');
+
+        :root {
+            --primary-bg: #101418;
+            --card-bg: #1a2228;
+            --text-color: #e0e0e0;
+            --heading-color: #ffffff;
+            --border-color: #2a3845;
+            --accent-color: #00e5ff;
+            --accent-hover: #00b8cc;
+            --button-text: #101418;
+            --copy-btn-bg: #455a64;
+            --copy-btn-hover-bg: #607d8b;
+            --box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: var(--primary-bg);
+            background-image: radial-gradient(var(--border-color) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        h1 {
+            color: var(--heading-color);
+            text-align: center;
+            margin-bottom: 1rem;
+            font-size: 2.5rem;
+            position: relative;
+            text-shadow: 0 0 5px var(--accent-color);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--box-shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(0, 229, 255, 0.2);
+        }
+
+        h2 {
+            color: var(--heading-color);
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1rem;
+            resize: vertical;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.25);
+        }
+        
+        textarea[readonly] {
+            background-color: #263238;
+            cursor: default;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--button-text);
+            background-color: var(--accent-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            align-self: flex-start;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        button.clear-btn {
+            background-color: transparent;
+            color: var(--copy-btn-bg);
+            border: 1px solid var(--copy-btn-bg);
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.2);
+        }
+        
+        button.clear-btn:hover {
+            background-color: var(--copy-btn-bg);
+            color: var(--heading-color);
+            border-color: var(--copy-btn-bg);
+        }
+
+        button:active {
+            transform: translateY(0px) scale(0.95);
+            box-shadow: none;
+        }
+        
+        button:disabled {
+            cursor: not-allowed;
+            background-color: #555;
+            color: #999;
+        }
+
+        .output-container {
+            position: relative;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background-color: var(--copy-btn-bg);
+            color: var(--heading-color);
+            opacity: 0;
+            transform: translateY(5px);
+            transition: all 0.2s;
+        }
+
+        .output-container:hover .copy-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .copy-btn:hover {
+            background-color: var(--copy-btn-hover-bg);
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.15);
+            pointer-events: none; 
+            z-index: 9999;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="title-container">
+             <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-color);"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+             <h1>Python Encrypter</h1>
+        </div>
+        
+        <div class="card">
+            <h2><span style="color:var(--accent-color)">[01]</span> Encrypt Text</h2>
+            <textarea id="inputTextEncrypt" placeholder="Enter your secret message here..."></textarea>
+            <div class="button-group">
+                <button id="encryptButton">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span>Encrypt</span>
+                </button>
+                <button class="clear-btn" data-target-input="inputTextEncrypt" data-target-output="outputTextEncrypt">Clear</button>
+            </div>
+            <div class="output-container">
+                <textarea id="outputTextEncrypt" readonly placeholder="Encrypted transmission will appear here..."></textarea>
+                <button class="copy-btn" data-target="outputTextEncrypt">Copy</button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2><span style="color:var(--accent-color)">[02]</span> Decrypt Text</h2>
+            <textarea id="inputTextDecrypt" placeholder="Paste incoming transmission to decrypt..."></textarea>
+            <div class="button-group">
+                <button id="decryptButton">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 5-5 5 5 0 0 1 5 5v4"></path></svg>
+                    <span>Decrypt</span>
+                </button>
+                <button class="clear-btn" data-target-input="inputTextDecrypt" data-target-output="outputTextDecrypt">Clear</button>
+            </div>
+            <div class="output-container">
+                <textarea id="outputTextDecrypt" readonly placeholder="Decrypted message will appear here..."></textarea>
+                <button class="copy-btn" data-target="outputTextDecrypt">Copy</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="watermark">by Avinash</div>
+
+    <script>
+        const encryptionMap = { 'A': '%g7!r$XQ#d9*Fv2@Pq8z^K0&bR!mLw3~sH', 'B': '!P^#v2@Z9*wx$Tq7&KeR%f3G0~yLmD8rS', 'C': '^Qw9$z*2&F#8@P!b7%Rm0tL~YkD3pXsV', 'D': '*9@R%t#K2q$z7&Fv3!0^Lm8YpD~sGxHw', 'E': '$v2@P!q9#r^8*Z&3Rm0%tL7~kDgXsHwF', 'F': '#z*Q9@2$R^8!p7&v3%tL0~GmDkXsFwY', 'G': '&R9!p^2#z$8@q7*3%Fv0~tLmDkXsHwG', 'H': '9!@#^$%&*()_+Qw8z2P7r3t0LmFkDsY', 'I': '!Q9z$2@#^8*P7&v3%0rLmGkD~tXsFwR', 'J': '^*z9@2$Q#8!P7&v3%0rLmFktD~xGsYw', 'K': '*P9^@#2$z8!7&v3%0rLmFktD~xGqYsR', 'L': '$Q9z*2@#^8!P7&v3%0rLmFkDt~xGqYs', 'M': '#P9^2@z$8!*7&v3%0rLmFkDt~xGqYsR', 'N': '%z9@Q2$#8!^*P7&v3%0rLmFkDt~xGqRs', 'O': '@9#z$2Q^8!*P7&v3%0rLmFkDt~xGqRs%', 'P': '9#@$^2z*8!P7&v3%0rLmFkDt~xGqRsQ', 'Q': '*9@Q$2#z8!^P7&v3%0rLmFkDt~xGqRs%', 'R': '!9@#^$2z*8P7&v3%0rLmFkDt~xGqRsQ%', 'S': '^9$#z*2@Q8!P7&v3%0rLmFkDt~xGqRs%', 'T': '$9@#^2z*8Q!P7&v3%0rLmFkDt~xGqRs%', 'U': '#9$@^2z*8Q!P7&v3%0rLmFkDt~xGqRs%', 'V': '%9#@^2z*8Q!P7&v3%0rLmFkDt~xGqRs!', 'W': '&9#@^2z*8Q!P7&v3%0rLmFkDt~xGqRs#', 'X': '09#@^2z*8Q!P7&v3%0rLmFkDt~xGqRs^', 'Y': '!0#@^29z*8Q!P7&v3%0rLmFkDt~xGqRs$', 'Z': '^0#@!29z*8Q!P7&v3%0rLmFkDt~xGqRs%', 'a': 's#7t$G!vPqR9^x&L2@kz%N0*Bf4)w~Y|m8{D}Q6:U;H<)J', 'b': '^dG9@z%L2!p#0X&f8*W)q~M7{T}E:K;V|r4$Y6N<)h5U', 'c': '4vT#^q9@L%z2!x&F*0)R~m7{S}D:K;G|p6$Y1N<)H5U8', 'd': '%R8!g^2@z#L9&x*0)F~m4{T}S}E:K;V|q7$Y6N<)h5U3', 'e': 'q!3^R#z9@L%2&f*0)X~m7{T}S}D:K;G|p6$Y1N<)H5U8', 'f': '*P7^q9@z$2#L8!&x0)F~m4{T}S}D:K;G|p6$Y1N<)H5U', 'g': '8#Q^r2@z!9%L4&x*0)F~m7{T}S}D:K;G|p6$Y1N<)H5U', 'h': '!H9@#^2z$8&L*0)q7%F~m4{T}S}D:K;G|p6$Y1N<)x5U', 'i': '^!q9@2$#z8L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<)H5U', 'j': '*9@Q$2#z8L!^P7&x0)F~m4{T}S}D:K;G|p6$Y1N<)H5U', 'k': '3G!^z9@2$#L8*P7&x0)F~m4{T}S}D:K;V|p6$Y1N<)H5U', 'l': '5z^9!@#2$L*8P7&x0)F~m4{T}S}D:K;G|p6$Y1N<)H3U', 'm': '#P9^2@z$8!*7&v3%0rLmFkDt~xGqRs!4Y1N<)H5U', 'n': '%z9@Q2$#8!^*P7&v3%0rLmFkDt~xGqRs!H5U4Y1N<', 'o': '@9#z$2Q^8!*P7&v3%0rLmFkDt~xGqRs%H5U4Y1N<', 'p': '9#@$^2z*8!P7&v3%0rLmFkDt~xGqRsQ!H5U4Y1N<', 'q': '*9@Q$2#z8!^P7&v3%0rLmFkDt~xGqRs%H5U4Y1N<', 'r': '!9@#^$2z*8P7&v3%0rLmFkDt~xGqRsQ%H5U4Y1N<', 's': '^9$#z*2@Q8!P7&v3%0rLmFkDt~xGqRs%H5U4Y1N<', 't': '$9@#^2z*8Q!P7&v3%0rLmFkDt~xGqRs%H5U4Y1N<', 'u': '#9$@^2z*8Q!P7&v3%0rLmFkDt~xGqRs%H5U4Y1N<', 'v': '%9#@^2z*8Q!P7&v3%0rLmFkDt~xGqRs!H5U4Y1N<', 'w': '&9#@^2z*8Q!P7&v3%0rLmFkDt~xGqRs#H5U4Y1N<', 'x': '09#@^2z*8Q!P7&v3%0rLmFkDt~xGqRs^H5U4Y1N<', 'y': '!0#@^29z*8Q!P7&v3%0rLmFkDt~xGqRs$H5U4Y1N<', 'z': '^0#@!29z*8Q!P7&v3%0rLmFkDt~xGqRs%H5U4Y1N<', '0': '3QRpn%2!@0:~KH|q(\'O975di:q3FiV$lqV7"l4;&b?\\?Dx7D', '1': '*E:a#GSYBE#)pMYT)/B[j_y4`z.1<X;+mOe0`s)n&yO:8>M%', '2': '@IOgLf>:^W<rzW`l=Q%`pd7):4g.64`Cj8||];q(uSR>Ovw/', '3': 'jH#AklRHxHOo+:$H~}Xdl3d3cM/G]vd\\0R.g1x[X#bO|`]bU', '4': '\')q~^,!fLt}|a{.{y}ItzB7Z;Eg+m9n7byz-8yrWQN#~^J"7', '5': 'A<\'TNH-(zC+bd-nsN-M#:mT>Uj(L,f9s?y=a,V3B1rpLuVFA', '6': '@A5,{uGh-kQo6/(le}u#4o\'hA[Vq9?{:+-BLf&6I-6qvGO#_', '7': '."E[@zE3fyt3]QB*[w9@iJJ\\5}]^CuZJ]Y*ZYk0VNc4IquX)', '8': '+h8>^L.]aq-~o:rcaVe@>X6onEv`)R9)<N!K]K!,/")HEL[:', '9': 'i0Bh:dT5c!{/~wmaz$R\\GG)S!MIA~a:zE+Am%zyw%[(x`}ep', '+': 'BU`!uNk4w|=_%$Y37o:*4}ihp~oTym;-@)$%,o9YwQ@tJdwe', '-': 'v3J!q@Z#9^2x$Lm8*P0)F~t4{S}D:K;G|p6$Y1N<)H5U', '*': '*T9@#L2^q$8!x&0)F~m7{S}D}E:K;G|p6$Y1N<)H5U4v', '/': '/Q9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<)H5', '=': '=k9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '%': '%q9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '^': '^r9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '&': '&t9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '(': '(u9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', ')': ')i9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '[': '[o9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', ']': ']p9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '{': '{a9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '}': '}s9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '<': '<d9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '>': '>f9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '.': '.g9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', ',': ',h9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', ';': ';j9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', ':': ':k9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '?': '?l9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '!': '!m9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '@': '@n9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '#': '#o9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '\\': '\\p9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '|': '|q9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '~': '~r9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '`': '`s9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '\'': '\'t9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', '"': '"u9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<', ' ': '_v9@#^2z$8!L*P7&x0)F~m4{T}S}D:K;G|p6$Y1N<' };
+        const decryptionMap = {};
+        for (const key in encryptionMap) { decryptionMap[encryptionMap[key]] = key; }
+        function encrypt(text) { let encryptedText = ""; for (const char of text) { encryptedText += encryptionMap[char] || char; } return encryptedText; }
+        function decrypt(encryptedText) { let decryptedText = ""; let i = 0; while (i < encryptedText.length) { let foundMatch = false; for (let length = encryptedText.length - i; length > 0; length--) { const substring = encryptedText.substr(i, length); if (decryptionMap[substring]) { decryptedText += decryptionMap[substring]; i += length; foundMatch = true; break; } } if (!foundMatch) { decryptedText += encryptedText[i]; i++; } } return decryptedText; }
+
+
+        const allActionButtons = document.querySelectorAll('#encryptButton, #decryptButton');
+
+        function typewriterEffect(element, text, callback) {
+            let i = 0;
+            element.value = ""; 
+            const interval = setInterval(() => {
+                if (i < text.length) {
+                    element.value += text.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                    if (callback) callback();
+                }
+            }, 10); 
+        }
+
+        function handleProcess(button, inputElement, outputElement, processFunction) {
+            const originalText = button.querySelector('span').textContent;
+            const inputText = inputElement.value;
+
+            if (!inputText) return;
+
+            button.disabled = true;
+            button.querySelector('span').textContent = 'Processing...';
+            
+
+            setTimeout(() => {
+                const outputText = processFunction(inputText);
+                
+                typewriterEffect(outputElement, outputText, () => {
+                    button.disabled = false;
+                    button.querySelector('span').textContent = originalText;
+                });
+
+            }, 300);
+        }
+
+        document.getElementById('encryptButton').addEventListener('click', (e) => {
+            handleProcess(e.currentTarget, document.getElementById('inputTextEncrypt'), document.getElementById('outputTextEncrypt'), encrypt);
+        });
+
+        document.getElementById('decryptButton').addEventListener('click', (e) => {
+            handleProcess(e.currentTarget, document.getElementById('inputTextDecrypt'), document.getElementById('outputTextDecrypt'), decrypt);
+        });
+        
+        document.querySelectorAll('.copy-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.dataset.target;
+                const targetTextarea = document.getElementById(targetId);
+                
+                if (targetTextarea.value) {
+                    navigator.clipboard.writeText(targetTextarea.value).then(() => {
+                        const originalContent = button.innerHTML;
+                        button.innerHTML = '&#10003;'; 
+                        setTimeout(() => {
+                            button.innerHTML = originalContent;
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Failed to copy text: ', err);
+                    });
+                }
+            });
+        });
+        
+        document.querySelectorAll('.clear-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.getElementById(button.dataset.targetInput).value = '';
+                document.getElementById(button.dataset.targetOutput).value = '';
+            });
+        });
+
+    </script>
+</body>
+</html>
